@@ -17,5 +17,7 @@ for _ in {1..50}; do pgrep -x $APP_NAME >/dev/null || break; sleep 0.1; done
 mkdir -p "$HOME/Applications"
 rm -rf "$installed"
 ditto "$built" "$installed"
+# ditto keeps the folder's date, which Xcode doesn't change: Raycast then keeps showing the icon it saw first.
+touch "$installed"
 open "$installed"
 echo "Installed and started $installed"
