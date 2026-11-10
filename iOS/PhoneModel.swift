@@ -442,9 +442,11 @@ final class PhoneModel: ObservableObject {
         return OperationResult(success: false, message: "Today's free unlocks and approvals are used up.")
     }
 
+    /// Counts successful unlocks and approvals on `targets`: for the free limits, and for when to ask for a rating.
     private func countUse(of targets: [PairedMachine]) {
         let store = Store.shared
         store.recordUse(targets.filter { store.isLimited($0.relay) }.count)
+        if !targets.isEmpty { ReviewPrompt.recordSuccess() }
     }
 
     // MARK: - Approvals

@@ -17,7 +17,7 @@ settings:
     # The Mac app's and the Linux program's version (scripts/release.sh). The iPhone app has its own, IPHONE_VERSION,
     # since App Store versions go their own way.
     MARKETING_VERSION: "1.0.3"
-    IPHONE_VERSION: "1.0"
+    IPHONE_VERSION: "1.0.1"
     CURRENT_PROJECT_VERSION: "1"
 # In the project for Xcode's StoreKit testing, not in the app.
 fileGroups:
