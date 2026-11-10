@@ -1,6 +1,7 @@
 // Renders the App Store screenshots and the app preview video into build/appstore.
 //   node render.mjs            both
 //   node render.mjs shots      screenshots only (1320 × 2868, iPhone 6.9")
+//   node render.mjs creative   the product page header (3840 × 1646) and search results asset (3840 × 2560)
 //   node render.mjs video      app preview only (886 × 1920, 30 fps, H.264 with a silent stereo track, as App Store
 //                              Connect asks for, encoded by encode.swift); also poster.png, the frame at POSTER seconds
 // Fonts come from macOS (SF Pro, SF Mono) and the video encoder is AVFoundation, so render on a Mac.
@@ -18,9 +19,27 @@ const POSTER = 6.2;
 const browser = await chromium.launch();
 try {
   if (what === "all" || what === "shots") await shots();
+  if (what === "all" || what === "creative") await creative();
   if (what === "all" || what === "video") await video();
 } finally {
   await browser.close();
+}
+
+// The product page header (3840 × 1646) and the search results asset (3840 × 2560), drawn at a quarter size.
+async function creative() {
+  const dir = join(out, "creative");
+  mkdirSync(dir, { recursive: true });
+  // Zoomed 2× and drawn at 2×: screenshots clip to whole CSS pixels, and the header is 411.5 high at a quarter size.
+  const page = await browser.newPage({ viewport: { width: 2100, height: 2300 }, deviceScaleFactor: 2 });
+  await page.goto(pathToFileURL(join(here, "creative.html")).href);
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.querySelectorAll(".board").forEach((b) => (b.style.zoom = 2)));
+  for (const id of ["header", "search"]) {
+    const box = await page.locator(`#${id}`).boundingBox();
+    await page.screenshot({ path: join(dir, `${id}.png`), clip: box });
+    console.log(`creative/${id}.png`);
+  }
+  await page.close();
 }
 
 async function shots() {

@@ -6,6 +6,7 @@ The iPhone app's App Store screenshots, its app preview video and the listing te
 cd appstore && npm install
 node render.mjs          # both, into build/appstore
 node render.mjs shots    # build/appstore/screenshots/*.png, 1320 × 2868 (iPhone 6.9")
+node render.mjs creative # build/appstore/creative/header.png (3840 × 1646) and search.png (3840 × 2560)
 node render.mjs video    # build/appstore/preview.mp4 (886 × 1920, 25 s, 30 fps) and poster.png
 ```
 
@@ -13,6 +14,7 @@ Render on a Mac: the pages use the system's SF Pro and SF Mono, and `encode.swif
 
 - `ui.css`, `ui.js`: the iPhone and the app's screens in dark mode, in iOS points, plus the Lock Screen card, the Mac, the Linux machine and a macOS password dialog. They follow `iOS/ContentView.swift` and `iOSWidgets/Widgets.swift`; update them when those screens change, so the pictures stay true to the app.
 - `screenshots.html`: the six boards. Open it in a browser to see them side by side.
+- `creative.html`: the creative assets the App Store shows from iOS 27 on: the product page header (21:9, no text, since the App Store puts the app's name with it) and the search results asset (3:2, with a headline). They live in the app's Asset Library and are placed on a version's localization; like screenshots, they can only be added while a version is being prepared, or sent in from Asset Library as a submission of their own.
 - `preview.html`: the video, drawn from its time alone (`renderAt(t)`); open `preview.html?t=12` to see one moment.
 
 Uploading: App Store Connect › the app › the version being prepared › iPhone 6.9" display. Screenshots, the preview, the name, subtitle, keywords, description and categories can only change with a new version; the promotional text can change any time. Set the preview's poster frame to about 6 s (the approved sudo request).

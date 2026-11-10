@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App Store creative assets</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  /* The App Store's creative assets (iOS 27 and later), drawn at a quarter of their size: the product page header
+     (21:9, 3840 × 1646) and the search results asset (3:2, 3840 × 2560). */
+  body { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px; background: #1d2230; }
+  #header { width: 960px; height: 411.5px; --gy: 78%; }
+  #search { width: 960px; height: 640px; --gx: 72%; --gy: 70%; }
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0 !important; }
+  .headline { position: absolute; }
+  .headline h1 { font-size: 66px; line-height: 1.04; font-weight: 750; letter-spacing: -0.03em; }
+  .headline h1 em { font-style: normal; color: #6fb1ff; }
+  .headline p { margin-top: 22px; font-size: 25px; line-height: 1.35; font-weight: 500; color: #a9b6cc; text-wrap: balance; }
+</style>
+<script src="ui.js"></script>
+</head>
+<body>
+<script>
+  const { phone, app, mac, linux, faceBadge } = UI;
+  const P = (cls, text) => `<p${cls ? ` class="${cls}"` : ""}>${text}</p>`;
+  const mbp = (state, extra = {}) => ({ name: "MacBook Pro", state, ...extra });
+  const ws = (state, extra = {}) => ({ name: "workstation", state, ...extra });
+
+  // On both: the sudo request just approved, and the Mac unlocking.
+  const screen = app({
+    approvals: [{ computer: "workstation", kind: "linux", title: "sudo pacman -Syu", detail: "alex on pts/1", state: "approved" }],
+    machines: [mbp("locked", { working: "Unlocking…", spin: 0.3 }), ws("unlocked")] });
+
+  // Product page header: the Mac and the Linux machine on either side of the iPhone, no text (the App Store puts the
+  // app's name and icon with it).
+  const header = `<section class="board" id="header">
+    <svg class="wire" viewBox="0 0 960 411.5" fill="none" stroke="#35548c" stroke-width="2.4" stroke-dasharray="6 7">
+      <path d="M322 150C346 150 350 178 368 178"/><path d="M638 150C614 150 610 178 592 178"/></svg>
+    ${mac({ x: 40, y: 64, w: 272, label: "", dots: 9 })}
+    ${linux({ x: 648, y: 58, w: 272, label: "", lines: [
+      P("", `<span class="prompt">$</span> sudo pacman -Syu`),
+      P("ok", "GlanceKey: approved on iPhone."),
+      P("", ":: Synchronizing package databases..."),
+      P("", " core is up to date")] })}
+    ${phone({ x: 371, y: 38, s: 0.51, screen: screen })}
+    ${faceBadge({ x: 556, y: 196, p: 1, size: 66 })}
+  </section>`;
+
+  // Search results: what someone searching sees first, so the headline carries it.
+  const search = `<section class="board" id="search">
+    <div class="headline" style="left:64px;top:150px;width:440px">
+      <h1>Face ID for<br>your <em>Mac</em><br>and <em>Linux</em></h1>
+      <p>Unlock, approve sudo and fill in passwords from your iPhone</p>
+    </div>
+    ${mac({ x: 556, y: 62, w: 360, label: "", dots: 9 })}
+    ${phone({ x: 520, y: 236, s: 0.62, screen: screen })}
+    ${faceBadge({ x: 808, y: 150, p: 1, size: 88 })}
+  </section>`;
+
+  document.body.insertAdjacentHTML("beforeend", header + search);
+</script>
+</body>
+</html>
