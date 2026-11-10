@@ -13,5 +13,6 @@ relay/worker-configuration.d.ts
 test-evidence/
 linux/linux
 site/node_modules/
+appstore/node_modules/
 site/.wrangler/
 iOS/PhoneApp.entitlements

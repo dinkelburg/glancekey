@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Checks that the app's name is the same everywhere it's defined and spelled out nowhere else, so renaming the app
-# stays a matter of the places Core/Sources/AppCore/Brand.swift lists. Docs (*.md) and the website (site/) may use the
-# name freely.
+# stays a matter of the places Core/Sources/AppCore/Brand.swift lists. Docs (*.md), the website (site/) and the App
+# Store pictures (appstore/) may use the name freely.
 set -euo pipefail
 cd "${0:A:h}/.."
 source scripts/brand.sh
@@ -28,7 +28,7 @@ needs relay/wrangler.jsonc "\"APNS_TOPIC\": \"$BUNDLE_ID\""
 needs iOS/Unlimited.storekit "\"productID\" : \"$BUNDLE_ID.unlimited.monthly\""
 
 definitions=(project.yml Core/Sources/AppCore/Brand.swift linux/brand.go relay/wrangler.jsonc iOS/Unlimited.storekit)
-stray=$(git grep --untracked -n -i -e "$APP_ID" -- . ':!*.md' ':!site' ${definitions/#/:!} |
+stray=$(git grep --untracked -n -i -e "$APP_ID" -- . ':!*.md' ':!site' ':!appstore' ${definitions/#/:!} |
   grep -v '^relay/src/index.ts:[0-9]*:const APP_NAME = ' || true)
 
 if (( ${#problems} )) || [[ -n $stray ]]; then

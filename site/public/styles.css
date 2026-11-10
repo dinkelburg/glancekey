@@ -105,8 +105,10 @@ h1 { font-size: clamp(2.5rem, 5.2vw, 3.5rem); line-height: 1.04; letter-spacing:
   font-size: 1rem;
 }
 .btn:hover { text-decoration: none; }
-.btn-soon { flex-direction: column; align-items: flex-start; justify-content: center; background: var(--text); color: var(--bg); line-height: 1.2; }
-.btn-soon small { font-size: .72rem; font-weight: 500; opacity: .75; }
+/* Apple's badge, as Apple supplies it: black on light, white on dark. */
+.app-store { display: inline-flex; border-radius: 9px; }
+.app-store img { display: block; width: auto; height: 54px; }
+.app-store:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--line); }
 .btn-ghost:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 /* The install commands, under the set-up steps. One click selects a command; the "$ " isn't part of it, and wrapped
