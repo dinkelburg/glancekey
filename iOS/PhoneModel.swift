@@ -532,7 +532,9 @@ final class PhoneModel: ObservableObject {
             case .userCancel, .appCancel, .systemCancel, .userFallback: return "Cancelled"
             case .biometryNotEnrolled: return "Set up \(Biometry.name) in Settings first."
             case .passcodeNotSet: return "Set a passcode and \(Biometry.name) in Settings first."
-            case .biometryNotAvailable: return "\(Biometry.name) isn't available. Allow it for \(Brand.name) in Settings."
+            // Only Face ID has a switch per app in Settings.
+            case .biometryNotAvailable where Biometry.isTouchID: return "Touch ID isn't available. Check it in Settings, Touch ID & Passcode."
+            case .biometryNotAvailable: return "Face ID isn't available. Allow it for \(Brand.name) in Settings."
             case .biometryLockout: return "\(Biometry.name) is locked. Unlock your iPhone with its passcode, then try again."
             case .authenticationFailed: return "\(Biometry.name) didn't recognise you."
             default: return error.localizedDescription
