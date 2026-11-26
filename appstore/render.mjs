@@ -1,6 +1,6 @@
 // Renders the App Store screenshots and the app preview video into build/appstore.
 //   node render.mjs            both
-//   node render.mjs shots      screenshots only (1320 × 2868, iPhone 6.9")
+//   node render.mjs shots      screenshots only (1320 × 2868, iPhone 6.9"; 2007 × 2853, iPhone Duo open)
 //   node render.mjs creative   the product page header (3840 × 1646) and search results asset (3840 × 2560)
 //   node render.mjs video      app preview only (886 × 1920, 30 fps, H.264 with a silent stereo track, as App Store
 //                              Connect asks for, encoded by encode.swift); also poster.png, the frame at POSTER seconds
@@ -48,10 +48,13 @@ async function shots() {
   const page = await browser.newPage({ viewport: { width: 1000, height: 1000 }, deviceScaleFactor: 3 });
   await page.goto(pathToFileURL(join(here, "screenshots.html")).href);
   await page.evaluate(() => document.fonts.ready);
+  // The iPhone Duo boards ("duo-…", 2007 × 2853) go in a folder of their own: App Store Connect takes them apart.
+  mkdirSync(join(out, "screenshots-duo"), { recursive: true });
   for (const board of await page.$$(".board")) {
     const id = await board.getAttribute("id");
-    await board.screenshot({ path: join(dir, `${id}.png`) });
-    console.log(`screenshots/${id}.png`);
+    const file = id.startsWith("duo-") ? `screenshots-duo/${id.slice(4)}.png` : `screenshots/${id}.png`;
+    await board.screenshot({ path: join(out, file) });
+    console.log(file);
   }
   await page.close();
 }

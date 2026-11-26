@@ -113,6 +113,32 @@ svg { display: block; }
   color: var(--label);
 }
 .layer { position: absolute; inset: 0; }
+
+/* iPhone Duo open, held upright: its inner display, 669 × 951 points. It opens like a book (the 466 × 678 outer
+   display is the cover), so upright the fold runs across the middle. No side buttons: which edge has them depends on
+   which way it's turned. Its boards are the same shape (2007 × 2853 at 3×). */
+.board.duo { width: 669px; height: 951px; }
+.board.duo .caption h1 { font-size: 44px; }
+.board.duo .caption p { font-size: 19px; }
+.phone.duo { width: 693px; height: 975px; border-radius: 76px; }
+.phone.duo::before, .phone.duo::after { display: none; }
+.phone.duo .screen { width: 669px; height: 951px; border-radius: 64px; }
+.phone.duo .fold {
+  position: absolute;
+  z-index: 25;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 24px;
+  margin-top: -12px;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 3.5%) 45%, rgb(0 0 0 / 18%) 50%, rgb(255 255 255 / 3.5%) 55%, transparent);
+  pointer-events: none;
+}
+/* Where iPhone Duo puts the Lock Screen's flashlight and camera isn't certain, so its board leaves them out. */
+.phone.duo .lock-buttons { display: none; }
+.phone.duo .app-list { padding: 0 20px; }
+.phone.duo .nav-title { left: 20px; }
+.phone.duo .glass { right: 20px; }
 .island {
   position: absolute;
   z-index: 20;

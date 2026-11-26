@@ -4,7 +4,8 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// One signing key per paired computer. On a real iPhone it lives in the Secure Enclave and only signs after Face ID.
+/// One signing key per paired computer. On a real iPhone it lives in the Secure Enclave and only signs after Face ID
+/// (Touch ID on iPhones that have it, such as iPhone Duo).
 /// A computer that seals its saved password to the iPhone (`PasswordSeal`) also gets a password key: a key-agreement
 /// key with the same protection, stored next to the signing key.
 enum DeviceKey {
@@ -32,7 +33,8 @@ enum DeviceKey {
         #endif
     }
 
-    /// .biometryCurrentSet: Face ID only (no passcode fallback), and enrolling a new face invalidates the key.
+    /// .biometryCurrentSet: Face ID or Touch ID only (no passcode fallback), and enrolling a new face or finger
+    /// invalidates the key.
     private static func accessControl() throws -> SecAccessControl {
         guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
                                                            [.privateKeyUsage, .biometryCurrentSet], nil)

@@ -82,11 +82,11 @@ glancekey-agent status         # the connection, the lock screen and your paired
     <p>Logs: <code>journalctl --user -u glancekey-agent -f</code></p>
 
     <h2 id="pairing">Pairing</h2>
-    <p>On the Mac click <strong>Pair iPhone…</strong>; on Linux run <code>glancekey-agent pair</code>. Tap <strong>Scan QR code</strong> in GlanceKey and point it at the code, or scan it with your iPhone's Camera app, which opens GlanceKey. Pairing creates a key on your iPhone for that computer, which only works after Face ID recognizes you. There's no account to make.</p>
+    <p>On the Mac click <strong>Pair iPhone…</strong>; on Linux run <code>glancekey-agent pair</code>. Tap <strong>Scan QR code</strong> in GlanceKey and point it at the code, or scan it with your iPhone's Camera app, which opens GlanceKey. Pairing creates a key on your iPhone for that computer, which only works after Face ID (or Touch ID) recognizes you. There's no account to make.</p>
     <p>Pair each computer once. To add another computer, tap <strong>+</strong> in the app. To remove one, tap it in the app, then <strong>Remove</strong>, and remove the iPhone on the computer too (the Mac menu, or <code>glancekey-agent unpair &lt;name&gt;</code>).</p>
 
     <h2 id="using">Unlocking</h2>
-    <p>Tap <strong>Unlock</strong> next to the computer, on the Lock Screen card or in GlanceKey, and look at your iPhone. With several locked, <strong>Unlock all</strong> in GlanceKey unlocks them with one Face ID. Tap a computer in GlanceKey to lock it or remove it.</p>
+    <p>Tap <strong>Unlock</strong> next to the computer, on the Lock Screen card or in GlanceKey, and look at your iPhone (with Touch ID, touch the button). With several locked, <strong>Unlock all</strong> in GlanceKey unlocks them with one Face ID or Touch ID. Tap a computer in GlanceKey to lock it or remove it.</p>
     <p>Or ask Siri, or use the <strong>Unlock Computer</strong> shortcut on the Action button, in Control Center or on your Home Screen. It opens GlanceKey and unlocks the locked computer.</p>
     <p>The computer has to be awake and logged in. After a restart, type your password once yourself.</p>
 
@@ -95,7 +95,7 @@ glancekey-agent status         # the connection, the lock screen and your paired
     <pre><code>$ sudo pacman -Syu
 GlanceKey: approve on your iPhone, or press Enter to type your password (it waits 30 seconds).
 GlanceKey: approved on iPhone.</code></pre>
-    <p>Your iPhone shows the exact command. Tap <strong>Approve</strong> and look at your phone. If you tap <strong>Deny</strong>, press Enter in the terminal, don't answer in time, or the iPhone can't be reached, sudo asks for your password as usual. Over SSH it asks for your password straight away, and so it does for a program that another program running as you could swap, such as one from Homebrew's folder, and for <code>sudo -E</code>.</p>
+    <p>Your iPhone shows the exact command. Tap <strong>Approve</strong> and confirm with Face ID or Touch ID. If you tap <strong>Deny</strong>, press Enter in the terminal, don't answer in time, or the iPhone can't be reached, sudo asks for your password as usual. Over SSH it asks for your password straight away, and so it does for a program that another program running as you could swap, such as one from Homebrew's folder, and for <code>sudo -E</code>.</p>
     <p>On the Lock Screen card, <strong>Approve</strong> approves straight away when the card shows the whole command. A longer command opens in GlanceKey, where you tap <strong>Approve</strong> after reading it. polkit doesn't say what its admin dialogs are for, so for those your iPhone only shows that a password dialog is waiting; check the dialog on your screen.</p>
     <p>It waits 30 seconds unless you choose otherwise: 1, 5 or 15 minutes, or until you answer. Change it on the computer's page in the iPhone app, in the Mac menu (<strong>Wait for iPhone</strong>), or on Linux with <code>glancekey-agent set-wait 5m</code>.</p>
     <h3>On a Mac</h3>
@@ -112,10 +112,10 @@ sudo "$(command -v glancekey-agent)" disable-sudo   # back to just your password
     <p>On Linux this is mostly a convenience: your sudo password is your login password, and a program running as you has ways to catch it, for example the next time it's typed.</p>
 
     <h2 id="dialogs">Mac password dialogs</h2>
-    <p>When a Mac dialog asks for your password, such as 1Password, Safari passwords, System Settings or an installer, it shows up on your iPhone. Tap <strong>Approve</strong> and look at your phone, and GlanceKey types your saved password into that dialog. <strong>Deny</strong> cancels it. Handle the dialog on the Mac instead and the request disappears from your phone. Switch it off with <strong>Fill in password dialogs from iPhone</strong> in the menu.</p>
+    <p>When a Mac dialog asks for your password, such as 1Password, Safari passwords, System Settings or an installer, it shows up on your iPhone. Tap <strong>Approve</strong> and confirm with Face ID or Touch ID, and GlanceKey types your saved password into that dialog. <strong>Deny</strong> cancels it. Handle the dialog on the Mac instead and the request disappears from your phone. Switch it off with <strong>Fill in password dialogs from iPhone</strong> in the menu.</p>
 
     <h2 id="card">Lock Screen card</h2>
-    <p>Your iPhone shows your computers on the Lock Screen and in the Dynamic Island: which are locked, and requests like sudo. Tap <strong>Unlock</strong> or <strong>Lock</strong> next to a computer, or <strong>Approve</strong> next to a request. These open GlanceKey, which checks your face and does it straight away. To deny a request, tap it to see it in the app.</p>
+    <p>Your iPhone shows your computers on the Lock Screen and in the Dynamic Island: which are locked, and requests like sudo. Tap <strong>Unlock</strong> or <strong>Lock</strong> next to a computer, or <strong>Approve</strong> next to a request. These open GlanceKey, which checks Face ID or Touch ID and does it straight away. To deny a request, tap it to see it in the app.</p>
     <p>It shows up when you open GlanceKey, and again when a computer locks or asks for something. To turn it off, switch off <strong>Show on the Lock Screen</strong> in the app. A computer running an older version of GlanceKey shows what the app saw when you last opened it.</p>
 
     <h2 id="notifications">Notifications</h2>
@@ -166,7 +166,7 @@ rm -r ~/.config/glancekey</code></pre>
         </div>
       </div>
       <p class="free">GlanceKey is free software under the GNU Affero General Public License 3.0. <a href="https://github.com/dinkelburg/glancekey/blob/main/LICENSE">License</a> · <a href="https://github.com/dinkelburg/glancekey/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/dinkelburg/glancekey/issues">Issues</a></p>
-      <p class="fineprint">Made by Ruben Dinkelman in the Netherlands. This site has no cookies, trackers or JavaScript.<br>Apple, iPhone, Mac, Face ID and Siri are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
+      <p class="fineprint">Made by Ruben Dinkelman in the Netherlands. This site has no cookies, trackers or JavaScript.<br>Apple, iPhone, Mac, Face ID, Touch ID and Siri are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
     </div>
   </footer>
 </body>

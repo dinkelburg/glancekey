@@ -1,6 +1,6 @@
 # GlanceKey
 
-Unlock your Mac and your Linux machine with Face ID on your iPhone, from anywhere, on any network.
+Unlock your Mac and your Linux machine with Face ID on your iPhone, from anywhere, on any network. iPhones with Touch ID instead (iPhone Duo, iPhone SE) use Touch ID wherever this says Face ID.
 
 ```
 iPhone ──HTTPS──▶ relay (relay.glancekey.com, Cloudflare) ◀──WebSocket── Mac app / Linux agent
@@ -21,7 +21,7 @@ iPhone ──HTTPS──▶ relay (relay.glancekey.com, Cloudflare) ◀──Web
 
 ## How it stays safe
 
-- **Phone key:** pairing creates a P-256 key in the iPhone's Secure Enclave. It can only sign after Face ID: there's no passcode fallback, and enrolling a new face invalidates it.
+- **Phone key:** pairing creates a P-256 key in the iPhone's Secure Enclave. It can only sign after Face ID (or Touch ID): there's no passcode fallback, and enrolling a new face or finger invalidates it.
 - **Every command is a challenge and response:**
   - The computer hands out a single-use nonce, valid for 60 s.
   - It only accepts a signature over that nonce, the computer's ID, the iPhone's ID and the action.

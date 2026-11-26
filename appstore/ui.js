@@ -10,6 +10,7 @@
     check: `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     lock: `<svg viewBox="0 0 24 24" fill="#fff"><rect x="5" y="10.5" width="14" height="10.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.2"/></svg>`,
     faceidSmall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M8.5 8.5v1.5M15.5 8.5v1.5M12 8.5v4.5a1 1 0 0 1-1 1h-.5M9 16.2q3 2.2 6 0"/></svg>`,
+    touchidSmall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.2 8.2a8 8 0 0 1 13.6 0M4.6 14.5a7.6 7.6 0 0 1-.2-2.3 7.6 7.6 0 0 1 15.2 0c0 1.6-.2 3-.6 4.3M7.6 19.2a12 12 0 0 1-.8-4.4V12a5.2 5.2 0 0 1 10.4 0v2a14 14 0 0 1-1.2 5.6M10.3 20.6a14 14 0 0 1-1-5V12a2.7 2.7 0 0 1 5.4 0v2.5M12 12v3.4a12 12 0 0 0 1.2 5.4"/></svg>`,
     flashlight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/><path d="M12 13v2" stroke-linecap="round"/></svg>`,
     camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8.5A2 2 0 0 1 5 6.5h2.5L9 4.5h6l1.5 2H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>`,
     keyhole: `<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="9" r="4.2"/><path d="M10.2 11.5h3.6l1.2 7.5H9z"/></svg>`,
@@ -33,6 +34,19 @@
     </svg>`;
   }
 
+  // The Touch ID glyph, for iPhone Duo: the fingerprint for p < .5, then the same green tick as faceid.
+  function touchid(p = 0) {
+    const check = Math.max(0, Math.min(1, (p - 0.5) / 0.35));
+    const print = p < 0.5 ? 1 : Math.max(0, 1 - (p - 0.5) / 0.12);
+    return `<svg class="faceid" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:1">
+      <g style="opacity:${print}">
+        <path d="M13 20.5a20 20 0 0 1 34 0M11.5 36.2a19 19 0 0 1-.5-5.7 19 19 0 0 1 38 0c0 4-.5 7.5-1.5 10.8M19 48a30 30 0 0 1-2-11v-7a13 13 0 0 1 26 0v5a35 35 0 0 1-3 14M25.8 51.5a35 35 0 0 1-2.5-12.5V30a6.7 6.7 0 0 1 13.4 0v6.2M30 30v8.5a30 30 0 0 0 3 13.5"/>
+      </g>
+      <path pathLength="100" d="M30 4a26 26 0 1 1 0 52a26 26 0 1 1 0-52" stroke="#30d158" stroke-width="3.4" style="opacity:${check > 0 ? 1 : 0}" stroke-dasharray="100" stroke-dashoffset="${100 - 100 * Math.min(1, check * 1.4)}"/>
+      <path pathLength="100" d="m19 31 7.5 7.5L41 23" stroke="#30d158" stroke-width="3.4" stroke-dasharray="100" stroke-dashoffset="${100 - 100 * Math.max(0, check * 1.6 - 0.6)}" style="opacity:${check > 0 ? 1 : 0}"/>
+    </svg>`;
+  }
+
   // open: 0 is the plain island, 1 the Face ID square. p: the glyph's progress.
   function island(open = 0, p = 0) {
     const w = 124 + (128 - 124) * open, h = 36 + (128 - 36) * open, r = 20 + 22 * open;
@@ -47,9 +61,10 @@
   // A tap ring: t from 0 (finger down) to 1 (gone).
   const tap = (t) => (t == null || t <= 0 || t >= 1 ? "" : `<span class="tap" style="opacity:${t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7};transform:scale(${0.6 + 0.6 * t})"></span>`);
 
-  function phone({ x = 0, y = 0, s = 0.62, screen = "", islandOpen = 0, faceP = 0, style = "" }) {
-    return `<div class="phone" style="left:${x}px;top:${y}px;--s:${s};${style}">
-      <div class="screen">${screen}${island(islandOpen, faceP)}<div class="home-bar"></div></div>
+  // duo: iPhone Duo open and upright, its inner display (669 × 951 points) with the fold across the middle.
+  function phone({ x = 0, y = 0, s = 0.62, screen = "", islandOpen = 0, faceP = 0, style = "", duo = false }) {
+    return `<div class="phone${duo ? " duo" : ""}" style="left:${x}px;top:${y}px;--s:${s};${style}">
+      <div class="screen">${screen}${duo ? `<div class="fold"></div>` : island(islandOpen, faceP)}<div class="home-bar"></div></div>
     </div>`;
   }
 
@@ -82,14 +97,15 @@
   }
 
   // The list: requests waiting for you, then a row per computer (and Unlock all with two or more locked).
-  function app({ approvals = [], machines = [], unlockAll = 0, listY = 136, extra = "" } = {}) {
+  // touch: an iPhone with Touch ID (iPhone Duo), which shows its symbol on Unlock all.
+  function app({ approvals = [], machines = [], unlockAll = 0, listY = 136, extra = "", touch = false } = {}) {
     return `<div class="layer app">${statusBar()}
       <p class="nav-title">Computers</p>
       <div class="glass">${icon.plus}${icon.gear}</div>
       <div class="app-list" style="top:${listY}px">
         ${approvals.map(approvalCard).join("")}
         <div class="section">${machines.map(machineRow).join("")}
-          ${unlockAll > 1 ? `<div class="row-button">${icon.faceidSmall}Unlock all ${unlockAll}</div>` : ""}
+          ${unlockAll > 1 ? `<div class="row-button">${touch ? icon.touchidSmall : icon.faceidSmall}Unlock all ${unlockAll}</div>` : ""}
         </div>
         ${extra}
       </div>
@@ -153,9 +169,9 @@
     </div>`;
   }
 
-  // Face ID beside the phone, for still boards, where the Dynamic Island's would cover the title.
-  const faceBadge = ({ x, y, p = 1, size = 96 }) =>
-    `<div class="face-badge" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px"><div style="width:${size * 0.56}px;height:${size * 0.56}px">${faceid(p)}</div></div>`;
+  // Face ID beside the phone, for still boards, where the Dynamic Island's would cover the title. touch: Touch ID.
+  const faceBadge = ({ x, y, p = 1, size = 96, touch = false }) =>
+    `<div class="face-badge" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px"><div style="width:${size * 0.56}px;height:${size * 0.56}px">${touch ? touchid(p) : faceid(p)}</div></div>`;
 
-  window.UI = { faceBadge, icon, faceid, island, statusBar, tap, phone, approvalCard, machineRow, app, liveCard, lockScreen, mac, macDialog, linux };
+  window.UI = { faceBadge, icon, faceid, touchid, island, statusBar, tap, phone, approvalCard, machineRow, app, liveCard, lockScreen, mac, macDialog, linux };
 })();

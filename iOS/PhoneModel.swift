@@ -284,8 +284,7 @@ final class PhoneModel: ObservableObject {
             return blocked
         }
         states[machine.machineId] = .working(action == .unlock ? "Unlocking…" : "Locking…")
-        let context = LAContext()
-        context.localizedCancelTitle = "Cancel"
+        let context = Biometry.context()
         let reason = action == .unlock ? "Unlock \(machine.machineName)" : "Lock \(machine.machineName)"
 
         // Ask for Face ID while fetching the challenge, so the two waits overlap.
@@ -363,8 +362,7 @@ final class PhoneModel: ObservableObject {
         }
         if let blocked = freeLimitsBlock(targets) { return blocked }
         for machine in targets { states[machine.machineId] = .working("Unlocking…") }
-        let context = LAContext()
-        context.localizedCancelTitle = "Cancel"
+        let context = Biometry.context()
         let names = ListFormatter.localizedString(byJoining: targets.map(\.machineName))
 
         // As with one computer: fetch the challenges while Face ID runs.
@@ -455,8 +453,7 @@ final class PhoneModel: ObservableObject {
     /// the signature over the value.
     @discardableResult
     func setApprovalWait(_ wait: Int, on machine: PairedMachine) async -> OperationResult {
-        let context = LAContext()
-        context.localizedCancelTitle = "Cancel"
+        let context = Biometry.context()
         let result: OperationResult
         do {
             async let approval = context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
@@ -485,8 +482,7 @@ final class PhoneModel: ObservableObject {
         }
         approvalStates[waiting.id] = .working("Approving…")
         let machine = waiting.machine, approval = waiting.approval
-        let context = LAContext()
-        context.localizedCancelTitle = "Cancel"
+        let context = Biometry.context()
         let title = approval.title.count > 60 ? String(approval.title.prefix(59)) + "…" : approval.title
         let result: OperationResult
         var sent = false
@@ -532,8 +528,10 @@ final class PhoneModel: ObservableObject {
     nonisolated static func describe(_ error: Error) -> String {
         if let error = error as? LAError {
             switch error.code {
-            case .userCancel, .appCancel, .systemCancel: return "Cancelled"
+            // No "Enter Password" in the prompt (`Biometry.context`), but should iOS offer it anyway: it can't open the key.
+            case .userCancel, .appCancel, .systemCancel, .userFallback: return "Cancelled"
             case .biometryNotEnrolled: return "Set up \(Biometry.name) in Settings first."
+            case .passcodeNotSet: return "Set a passcode and \(Biometry.name) in Settings first."
             case .biometryNotAvailable: return "\(Biometry.name) isn't available. Allow it for \(Brand.name) in Settings."
             case .biometryLockout: return "\(Biometry.name) is locked. Unlock your iPhone with its passcode, then try again."
             case .authenticationFailed: return "\(Biometry.name) didn't recognise you."

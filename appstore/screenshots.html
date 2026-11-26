@@ -10,6 +10,9 @@
   .bullets div { display: flex; gap: 11px; align-items: center; font-size: 15px; font-weight: 600; color: #dfe7f5; }
   .bullets svg { width: 22px; height: 22px; flex: none; color: #6fb1ff; }
   .wire { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0 !important; }
+  .duo .bullets { gap: 12px; }
+  .duo .bullets div { font-size: 17.5px; }
+  .duo .bullets svg { width: 25px; height: 25px; }
 </style>
 <script src="ui.js"></script>
 </head>
@@ -17,85 +20,100 @@
 <script>
   const { phone, app, lockScreen, liveCard, mac, linux, icon } = UI;
   const boards = [];
-  const board = (id, html, style = "") => boards.push(`<section class="board" id="${id}" style="${style}">${html}</section>`);
   const caption = (h, p) => `<div class="caption"><h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>`;
   const term = (...lines) => lines;
   const P = (cls, text) => `<p${cls ? ` class="${cls}"` : ""}>${text}</p>`;
 
   const mbp = (state, extra = {}) => ({ name: "MacBook Pro", state, ...extra });
   const ws = (state, extra = {}) => ({ name: "workstation", state, ...extra });
-
-  // Where the phone sits on most boards: large, running off the bottom, below the computer.
-  const PH = { x: 49, y: 446, s: 0.8 };
-  const COMPUTER = { x: 75, y: 186, w: 290 };
-
-  // 1. Unlock: Face ID done, the Mac's password going in.
-  board("1-unlock",
-    caption("Unlock your Mac<br><em>with a glance</em>", "Face ID on your iPhone unlocks it, from anywhere") +
-    mac({ ...COMPUTER, dots: 9 }) +
-    phone({ ...PH, screen: app({ machines: [mbp("locked", { working: "Unlocking…", spin: 0.3 }), ws("unlocked")] }) }) +
-    UI.faceBadge({ x: 320, y: 398, p: 1 }),
-    "--gy: 70%");
-
-  // 2. sudo: the command in the terminal and on the iPhone.
-  board("2-sudo",
-    caption("Approve sudo<br><em>without your password</em>", "Your iPhone shows the exact command first") +
-    linux({ ...COMPUTER, y: 182, lines: term(
-      P("", `<span class="prompt">$</span> sudo pacman -Syu`),
-      P("dim", "GlanceKey: approve on your iPhone, or press Enter to type your password (it waits 30 seconds)."),
-      P("", `<span class="caret"></span>`)) }) +
-    phone({ ...PH, screen: app({
-      approvals: [{ computer: "workstation", kind: "linux", left: "25 s", title: "sudo pacman -Syu", detail: "alex on pts/1", tap: 0.35 }],
-      machines: [mbp("unlocked"), ws("unlocked")] }) }),
-    "--gy: 72%");
-
-  // 3. The Lock Screen card, larger than life over the phone.
-  const card = {
-    summary: "1 locked · 1 waiting",
-    requests: [{ cmd: "sudo systemctl restart docker", computer: "workstation", left: "4:52" }],
-    computers: [{ name: "MacBook Pro", state: "locked" }, { name: "workstation", state: "unlocked" }],
-  };
-  board("3-lock-screen",
-    caption("Right on your<br><em>Lock Screen</em>", "What’s waiting and what’s locked, one tap away") +
-    phone({ x: 49, y: 214, s: 0.8, screen: lockScreen() }) +
-    `<div class="zoom" style="left:21px;top:640px;width:366px;transform:scale(1.087)">${liveCard({ ...card, top: 0, style: "position:relative;left:0;right:0" })}</div>`,
-    "--gy: 66%");
-
-  // 4. A Mac password dialog, approved on the iPhone and filled in.
-  board("4-dialogs",
-    caption("Fill in Mac<br><em>password prompts</em>", "Approve on your iPhone and it’s filled in") +
-    mac({ ...COMPUTER, lockOpacity: 0, dialog: { dots: 0 } }) +
-    phone({ ...PH, screen: app({
-      approvals: [{ computer: "MacBook Pro", kind: "mac", title: "System Settings wants to make changes.", detail: "Enter your password to allow this.", tap: 0.35 }],
-      machines: [mbp("unlocked"), ws("unlocked")] }) }),
-    "--gy: 72%");
-
-  // 5. Several computers, anywhere.
-  board("5-anywhere",
-    caption("Mac and Linux,<br><em>near or far</em>", "Over Wi‑Fi or 5G, no shared network needed") +
-    `<svg class="wire" viewBox="0 0 440 956" fill="none" stroke="#35548c" stroke-width="2" stroke-dasharray="5 6">
-       <path d="M116 372C116 412 170 410 180 452"/><path d="M324 372C324 412 270 410 260 452"/></svg>` +
-    mac({ x: 24, y: 196, w: 184, label: "MacBook Pro" }) +
-    linux({ x: 234, y: 190, w: 182, lines: term(P("", `<span class="prompt">$</span> <span class="caret"></span>`)), label: "workstation" }) +
-    phone({ ...PH, screen: app({
-      machines: [mbp("locked"), ws("locked"), { name: "Mac mini", state: "unlocked" }], unlockAll: 2 }) }),
-    "--gy: 75%");
-
-  // 6. Security.
   const tick = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>`;
-  board("6-security",
-    caption("Only your face<br><em>can approve</em>", "") +
-    `<div class="bullets" style="top:168px">
-       <div>${tick}A key in your iPhone that only Face ID unlocks</div>
-       <div>${tick}Your computer checks every signature itself</div>
-       <div>${tick}Your password never leaves your computer</div>
-       <div>${tick}Open source, no account, no tracking</div>
-     </div>` +
-    phone({ ...PH, y: 404, screen: app({
-      approvals: [{ computer: "workstation", kind: "linux", left: "21 s", title: "sudo pacman -Syu", detail: "alex on pts/1", state: "approving", spin: 0.6 }],
-      machines: [mbp("unlocked"), ws("unlocked")] }) }) +
-    UI.faceBadge({ x: 316, y: 340, p: 0.2, size: 104 }),
-    "--gy: 78%");
+
+  // The six boards, for the 6.9" iPhone (440 × 956) or, with duo, for iPhone Duo open (669 × 951, ids "duo-…"):
+  // the same pictures on its wider inner display, with Touch ID instead of Face ID.
+  function boardSet(duo) {
+    const W = duo ? 669 : 440;
+    const id = (name) => (duo ? `duo-${name}` : name);
+    const add = (name, html, style = "") => boards.push(`<section class="board${duo ? " duo" : ""}" id="${id(name)}" style="${style}">${html}</section>`);
+    const touch = duo;
+    const bio = duo ? "Touch ID" : "Face ID";
+    // Where the phone sits on most boards: large, running off the bottom, below the computer.
+    const PH = duo ? { x: 58, y: 462, s: 0.8, duo } : { x: 49, y: 446, s: 0.8 };
+    const COMPUTER = duo ? { x: 184, y: 210, w: 300 } : { x: 75, y: 186, w: 290 };
+    const screen = (o) => app({ ...o, touch });
+
+    // 1. Unlock: Face ID (Touch ID) done, the Mac's password going in.
+    add("1-unlock",
+      caption(duo ? "Unlock your Mac<br><em>with a touch</em>" : "Unlock your Mac<br><em>with a glance</em>", `${bio} on your iPhone unlocks it, from anywhere`) +
+      mac({ ...COMPUTER, dots: 9 }) +
+      phone({ ...PH, screen: screen({ machines: [mbp("locked", { working: "Unlocking…", spin: 0.3 }), ws("unlocked")] }) }) +
+      UI.faceBadge(duo ? { x: 522, y: 412, p: 1, size: 108, touch } : { x: 320, y: 398, p: 1 }),
+      "--gy: 70%");
+
+    // 2. sudo: the command in the terminal and on the iPhone.
+    add("2-sudo",
+      caption("Approve sudo<br><em>without your password</em>", "Your iPhone shows the exact command first") +
+      linux({ ...COMPUTER, y: COMPUTER.y - 4, lines: term(
+        P("", `<span class="prompt">$</span> sudo pacman -Syu`),
+        P("dim", "GlanceKey: approve on your iPhone, or press Enter to type your password (it waits 30 seconds)."),
+        P("", `<span class="caret"></span>`)) }) +
+      phone({ ...PH, screen: screen({
+        approvals: [{ computer: "workstation", kind: "linux", left: "25 s", title: "sudo pacman -Syu", detail: "alex on pts/1", tap: 0.35 }],
+        machines: [mbp("unlocked"), ws("unlocked")] }) }),
+      "--gy: 72%");
+
+    // 3. The Lock Screen card, larger than life over the phone.
+    const card = {
+      summary: "1 locked · 1 waiting",
+      requests: [{ cmd: "sudo systemctl restart docker", computer: "workstation", left: "4:52" }],
+      computers: [{ name: "MacBook Pro", state: "locked" }, { name: "workstation", state: "unlocked" }],
+    };
+    const zoom = duo ? { left: 92, top: 640, scale: 1.32 } : { left: 21, top: 640, scale: 1.087 };
+    add("3-lock-screen",
+      caption("Right on your<br><em>Lock Screen</em>", "What’s waiting and what’s locked, one tap away") +
+      // The open Duo is taller than the board at 0.8.
+      phone({ ...(duo ? { x: 78, s: 0.74 } : { x: PH.x, s: 0.8 }), y: 214, duo, screen: lockScreen() }) +
+      `<div class="zoom" style="left:${zoom.left}px;top:${zoom.top}px;width:366px;transform:scale(${zoom.scale})">${liveCard({ ...card, top: 0, style: "position:relative;left:0;right:0" })}</div>`,
+      "--gy: 66%");
+
+    // 4. A Mac password dialog, approved on the iPhone and filled in.
+    add("4-dialogs",
+      caption("Fill in Mac<br><em>password prompts</em>", "Approve on your iPhone and it’s filled in") +
+      mac({ ...COMPUTER, lockOpacity: 0, dialog: { dots: 0 } }) +
+      phone({ ...PH, screen: screen({
+        approvals: [{ computer: "MacBook Pro", kind: "mac", title: "System Settings wants to make changes.", detail: "Enter your password to allow this.", tap: 0.35 }],
+        machines: [mbp("unlocked"), ws("unlocked")] }) }),
+      "--gy: 72%");
+
+    // 5. Several computers, anywhere.
+    const wires = duo
+      ? `<path d="M182 424C182 452 250 450 262 474"/><path d="M487 424C487 452 419 450 407 474"/>`
+      : `<path d="M116 372C116 412 170 410 180 452"/><path d="M324 372C324 412 270 410 260 452"/>`;
+    add("5-anywhere",
+      caption("Mac and Linux,<br><em>near or far</em>", "Over Wi‑Fi or 5G, no shared network needed") +
+      `<svg class="wire" viewBox="0 0 ${W} ${duo ? 951 : 956}" fill="none" stroke="#35548c" stroke-width="2" stroke-dasharray="5 6">${wires}</svg>` +
+      mac(duo ? { x: 62, y: 214, w: 240, label: "MacBook Pro" } : { x: 24, y: 196, w: 184, label: "MacBook Pro" }) +
+      linux({ ...(duo ? { x: 367, y: 208, w: 240 } : { x: 234, y: 190, w: 182 }), lines: term(P("", `<span class="prompt">$</span> <span class="caret"></span>`)), label: "workstation" }) +
+      phone({ ...PH, screen: screen({
+        machines: [mbp("locked"), ws("locked"), { name: "Mac mini", state: "unlocked" }], unlockAll: 2 }) }),
+      "--gy: 75%");
+
+    // 6. Security.
+    add("6-security",
+      caption(duo ? "Only your finger<br><em>can approve</em>" : "Only your face<br><em>can approve</em>", "") +
+      `<div class="bullets" style="top:${duo ? 192 : 168}px;${duo ? "left:120px;right:120px" : ""}">
+         <div>${tick}A key in your iPhone that only ${bio} unlocks</div>
+         <div>${tick}Your computer checks every signature itself</div>
+         <div>${tick}Your password never leaves your computer</div>
+         <div>${tick}Open source, no account, no tracking</div>
+       </div>` +
+      phone({ ...PH, y: duo ? 432 : 404, screen: screen({
+        approvals: [{ computer: "workstation", kind: "linux", left: "21 s", title: "sudo pacman -Syu", detail: "alex on pts/1", state: "approving", spin: 0.6 }],
+        machines: [mbp("unlocked"), ws("unlocked")] }) }) +
+      UI.faceBadge(duo ? { x: 516, y: 358, p: 0.2, size: 112, touch } : { x: 316, y: 340, p: 0.2, size: 104 }),
+      "--gy: 78%");
+  }
+  boardSet(false);
+  boardSet(true);
 
   document.body.insertAdjacentHTML("beforeend", boards.join(""));
 </script>

@@ -22,7 +22,7 @@ cask "$APP_ID" do
 
   url "$DOWNLOADS/$APP_NAME-#{version}.dmg"
   name "$APP_NAME"
-  desc "Unlock your computer and approve sudo with Face ID on your iPhone"
+  desc "Unlock your computer and approve sudo with Face ID or Touch ID on your iPhone"
   homepage "$WEBSITE/"
 
   livecheck do
@@ -42,7 +42,7 @@ RUBY
 
 cat > $work/Formula/$APP_ID-agent.rb <<RUBY
 class ${(C)APP_ID}Agent < Formula
-  desc "Unlock your computer and approve sudo with Face ID on your iPhone"
+  desc "Unlock your computer and approve sudo with Face ID or Touch ID on your iPhone"
   homepage "$WEBSITE/"
   version "$VERSION"
 

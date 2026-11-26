@@ -1,4 +1,4 @@
-// The agent unlocks this Linux desktop when you approve it with Face ID on your iPhone.
+// The agent unlocks this Linux desktop when you approve it with Face ID or Touch ID on your iPhone.
 // It keeps an outgoing WebSocket to the relay, so it works on any network.
 package main
 
@@ -27,7 +27,7 @@ var version = "dev"
 
 // usage is filled in from brand.go; tabwriter lines up the descriptions, however long the command's name is.
 var usage = func() string {
-	text := strings.NewReplacer("{agent}", agentCommand, "{ENV}", envPrefix).Replace(`{agent}: unlock this computer with Face ID on your iPhone.
+	text := strings.NewReplacer("{agent}", agentCommand, "{ENV}", envPrefix).Replace(`{agent}: unlock this computer with Face ID or Touch ID on your iPhone.
 
 Usage:
   {agent} install-service	Install and start the systemd user service
@@ -403,7 +403,7 @@ func cmdInstallService() error {
 		return err
 	}
 	unit := fmt.Sprintf(`[Unit]
-Description=%s agent (unlock with Face ID on your iPhone)
+Description=%s agent (unlock with Face ID or Touch ID on your iPhone)
 After=graphical-session.target
 PartOf=graphical-session.target
 

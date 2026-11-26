@@ -21,6 +21,7 @@ struct ContentView: View {
                             AboutLinks()
                         }
                         .padding()
+                        .readableWidth()
                     }
                     // Its own heading says what the app does; a title would only repeat the app's name. Settings is
                     // here too, so the subscription and help can be found before pairing.
@@ -49,7 +50,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingAddComputer, onDismiss: showOffer) {
                 NavigationStack {
-                    ScrollView { PairingView().padding() }
+                    ScrollView { PairingView().padding().readableWidth() }
                         .navigationTitle("Add a computer")
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
@@ -575,6 +576,13 @@ private struct Step<Extra: View>: View {
 extension Step where Extra == EmptyView {
     init(number: Int, text: LocalizedStringKey) {
         self.init(number: number, text: text) { EmptyView() }
+    }
+}
+
+extension View {
+    /// At most a phone's width, centred: on iPhone Duo's inner display a full-width page is hard to read.
+    func readableWidth() -> some View {
+        frame(maxWidth: 560).frame(maxWidth: .infinity)
     }
 }
 
